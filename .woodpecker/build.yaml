@@ -2,9 +2,16 @@ when:
   - event: pull_request
   - event: push
     branch: main
+  - event: manual
+    branch: main
 
 steps:
   - name: restore-cache
+    when:
+      - event: push
+        branch: main
+      - event: manual
+        branch: main
     failure: ignore
     image: plugins/cache:1.10
     settings:
@@ -19,16 +26,14 @@ steps:
       region: garage
       path_style: true
       archive_format: zstd
-      cache_key: "netzbremse-{{ checksum \"go.sum\" }}-{{ checksum \"package-lock.json\" }}"
+      cache_key: "netzbremse-{{ checksum \"go.sum\" }}"
       mount:
         - .go-mod-cache
-        - .npm-cache
 
   - name: go-test
     image: dhi.io/golang:1.27.4-debian13-dev
-    environment:
-      GOMODCACHE: /woodpecker/src/git.m0sh1.cc/m0sh1/netzbremse/.go-mod-cache
     commands:
+      - export GOMODCACHE="$${PWD}/.go-mod-cache"
       - mkdir -p .go-mod-cache
       - go test ./...
 
@@ -38,6 +43,11 @@ steps:
       - node --check scripts/netzbremse-browser.mjs
 
   - name: rebuild-cache
+    when:
+      - event: push
+        branch: main
+      - event: manual
+        branch: main
     failure: ignore
     image: plugins/cache:1.10
     settings:
@@ -52,7 +62,6 @@ steps:
       region: garage
       path_style: true
       archive_format: zstd
-      cache_key: "netzbremse-{{ checksum \"go.sum\" }}-{{ checksum \"package-lock.json\" }}"
+      cache_key: "netzbremse-{{ checksum \"go.sum\" }}"
       mount:
         - .go-mod-cache
-        - .npm-cache
