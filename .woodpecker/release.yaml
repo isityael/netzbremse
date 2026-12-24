@@ -130,7 +130,7 @@ steps:
 
   # ── Cosign sign Forgejo (parallel, each after its own SBOM) ──────────
   - name: cosign-sign-measurement-forgejo
-    image: dhi.io/cosign:3.1.6-alpine3.24-dev
+    image: dhi.io/cosign:3.1.7-alpine3.24-dev
     depends_on:
       - sbom-generate-measurement
     environment:
@@ -154,7 +154,7 @@ steps:
       - rm -f /tmp/cosign.key /tmp/cosign-signing-config.json
 
   - name: cosign-sign-dashboard-forgejo
-    image: dhi.io/cosign:3.1.6-alpine3.24-dev
+    image: dhi.io/cosign:3.1.7-alpine3.24-dev
     depends_on:
       - sbom-generate-dashboard
     environment:
@@ -228,7 +228,7 @@ steps:
 
   # ── Cosign sign Harbor (parallel, each after its own mirror) ───────
   - name: cosign-sign-measurement-harbor
-    image: dhi.io/cosign:3.1.6-alpine3.24-dev
+    image: dhi.io/cosign:3.1.7-alpine3.24-dev
     depends_on:
       - mirror-measurement-to-harbor
     environment:
@@ -252,7 +252,7 @@ steps:
       - rm -f /tmp/cosign.key /tmp/cosign-signing-config.json measurement.sbom.spdx.json measurement.vuln.json
 
   - name: cosign-sign-dashboard-harbor
-    image: dhi.io/cosign:3.1.6-alpine3.24-dev
+    image: dhi.io/cosign:3.1.7-alpine3.24-dev
     depends_on:
       - mirror-dashboard-to-harbor
     environment:
