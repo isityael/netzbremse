@@ -6,63 +6,12 @@ when:
     branch: main
 
 steps:
-  - name: restore-cache
-    when:
-      - event: push
-        branch: main
-      - event: manual
-        branch: main
-    failure: ignore
-    image: plugins/cache:1.10
-    settings:
-      access_key:
-        from_secret: garage_s3_access_key
-      secret_key:
-        from_secret: garage_s3_secret_key
-      restore: true
-      cache_intel_metrics_file: /tmp/woodpecker-cache-metrics.json
-      backend: s3
-      endpoint: http://garage.garage.svc.cluster.local:3900
-      bucket: buildkit-cache
-      region: garage
-      path_style: true
-      archive_format: zstd
-      cache_key: "netzbremse-{{ checksum \"go.sum\" }}"
-      mount:
-        - .go-mod-cache
-
   - name: go-test
     image: dhi.io/golang:1.27.5-debian13-dev
     commands:
-      - export GOMODCACHE="$${PWD}/.go-mod-cache"
-      - mkdir -p .go-mod-cache
       - go test ./...
 
   - name: browser-script-check
     image: dhi.io/node:26.15.1-0-debian13-dev
     commands:
       - node --check scripts/netzbremse-browser.mjs
-
-  - name: rebuild-cache
-    when:
-      - event: push
-        branch: main
-      - event: manual
-        branch: main
-    failure: ignore
-    image: plugins/cache:1.10
-    settings:
-      access_key:
-        from_secret: garage_s3_access_key
-      secret_key:
-        from_secret: garage_s3_secret_key
-      rebuild: true
-      backend: s3
-      endpoint: http://garage.garage.svc.cluster.local:3900
-      bucket: buildkit-cache
-      region: garage
-      path_style: true
-      archive_format: zstd
-      cache_key: "netzbremse-{{ checksum \"go.sum\" }}"
-      mount:
-        - .go-mod-cache
